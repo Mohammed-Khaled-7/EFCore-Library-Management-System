@@ -1,9 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
 using System;
+using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.Text;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using LMS.Migrations;
-//using LMS.Models;
+using LMS.Models;
 
 namespace LMS
 {
@@ -11,12 +13,14 @@ namespace LMS
     {
         protected override void OnConfiguring(DbContextOptionsBuilder options)
         {
-            options.UseSqlServer("Server=.;Database=LibraryDB;Trusted_Connection=True;TrustServerCertificate=True;"); // Noticeserver name and database name
+            options.UseSqlServer(
+                           "Server=.;Database=LibraryDB;Trusted_Connection=True;TrustServerCertificate=True;");
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            
+            modelBuilder.ApplyConfigurationsFromAssembly(
+              typeof(AppDbContext).Assembly);
         }
         
     }
