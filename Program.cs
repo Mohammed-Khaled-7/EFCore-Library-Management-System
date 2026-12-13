@@ -1,11 +1,205 @@
-﻿namespace LMS
+﻿using LMS.Migrations;
+using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
+
+//using LMS.Models;
+namespace LMS
 {
     public class Program
     {
+
         static void Main(string[] args)
         {
-            var _Context = new AppDbContext(); 
-            
+            using var context = new AppDbContext();
+
+            //context.Database.Migrate(); // This will Apply Migrates When App Start
+
+            Methods methods = new Methods(context); // We will use it to call unStatic methods (All methods except Take input())
+
+            int user;
+
+            Console.WriteLine("Note: Check SQL Server connection string before start.");
+            do
+            {
+                Console.WriteLine("\n<============== Library Management System ==============>\n");
+
+                Console.WriteLine("Who Are you?\n[1] Admin \t\t [2] Member \t\t [3] Exit");
+                user = Methods.TakeInput(x => x >= 1 && x <= 3);
+                #region Admin
+                if (user == 1)
+                {
+                    int choice;
+                    do
+                    {
+                        Console.WriteLine("\nWelcome Admin!\nWhat do you want to do today?\n");
+                        Console.WriteLine("[1] Register a new Member");
+                        Console.WriteLine("[2] Track Member activity"); // Display one member info 
+                        Console.WriteLine("[3] Add a new Book");
+                        Console.WriteLine("[4] Add a new Category");
+                        Console.WriteLine("[5] Add a new Author");
+                        Console.WriteLine("[6] Display all Members");
+                        Console.WriteLine("[7] Display all Books");
+                        Console.WriteLine("[8] Display all Categories");
+                        Console.WriteLine("[9] Display all Authors");
+                        Console.WriteLine("[10] Remove a Member");
+                        Console.WriteLine("[11] Remove a Book");
+                        Console.WriteLine("[12] Remove a Category"); //We also have to remove all books in this Category
+                        Console.WriteLine("[13] Remove an Author"); // We also have to remove all books for this Author
+                        Console.WriteLine("[14] Change fine per day");
+                        Console.WriteLine("[15] Logout");
+                        choice = Methods.TakeInput(x => x >= 1 && x <= 15);
+
+                        switch (choice)
+                        {
+                            case 1:
+                                {
+                                    methods.AddNew("Member");
+                                    break;
+                                }
+                            case 2:
+                                {
+                                    int id = Methods.TakeInput(x => x > 0);
+                                    methods.DisplayMemberData(id);
+                                    break;
+                                }
+                            case 3:
+                                {
+                                    methods.AddNew("Book");
+                                    break;
+                                }
+                            case 4:
+                                {
+                                    methods.AddNew("Category");
+                                    break;
+                                }
+                            case 5:
+                                {
+                                    methods.AddNew("Author");
+                                    break;
+                                }
+                            case 6:
+                                {
+                                    methods.DisplayAll("Member");
+                                    break;
+                                }
+                            case 7:
+                                {
+                                    methods.DisplayAll("Book");
+                                    break;
+                                }
+                            case 8:
+                                {
+                                    methods.DisplayAll("Category");
+                                    break;
+                                }
+                            case 9:
+                                {
+                                    methods.DisplayAll("Author");
+                                    break;
+                                }
+                            case 10:
+                                {
+                                    methods.Remove("Member");
+                                    break;
+                                }
+                            case 11:
+                                {
+                                    methods.Remove("Book");
+                                    break;
+                                }
+                            case 12:
+                                {
+                                    methods.Remove("Category");
+                                    break;
+                                }
+                            case 13:
+                                {
+                                    methods.Remove("Author");
+                                    break;
+                                }
+                            case 14:
+                                {
+                                    break;
+                                }
+                            case 15:
+                                {
+                                    Console.WriteLine("Logining Out......");
+                                    break;
+                                }
+
+                        }
+
+                    } while (choice != 15);
+
+                }
+                #endregion
+
+                #region Member
+                else if (user == 2)
+                {
+                    int choice;
+                    do
+                    {
+                        Console.WriteLine("\nWelcome! What do you want to do today?\n");
+                        Console.WriteLine("[1] Serach Book");
+                        Console.WriteLine("[2] Borrow a Book");
+                        Console.WriteLine("[3] Return a Book");
+                        Console.WriteLine("[4] Pay a Fine");
+                        Console.WriteLine("[5] Logout");
+
+                        choice = Methods.TakeInput(x => x >= 1 && x <= 5);
+
+                        switch (choice)
+                        {
+                            case 1:
+                                {
+                                    Console.WriteLine("Search by?");
+                                    Console.WriteLine("[1] Title\t\t[2] Category\t\t [3] Author");
+                                    int Type = Methods.TakeInput(x=> x>=1 && x <= 3);
+                                    methods.SearchBookBy(Type == 1?"Title" : Type == 2 ? "Category" : "Author");
+                                    break;
+                                }
+                            case 2:
+                                {
+                                    Console.Write("Enter Book ID:");
+                                    int id = Methods.TakeInput(x => x > 0);
+                                    methods.Borrow(id);
+                                    break;
+                                }
+                            case 3:
+                                {
+                                    Console.Write("Enter Book ID:");
+                                    int id = Methods.TakeInput(x => x > 0);
+                                    methods.ReturnBook(id);
+                                    break;
+                                }
+                            case 4:
+                                {
+                                    Console.Write("Enter Book ID:");
+                                    int id = Methods.TakeInput(x => x > 0);
+                                    methods.PayFine(id);
+                                    break;
+                                }
+                            case 5:
+                                {
+                                    Console.WriteLine("Logining Out........");
+                                    break;
+                                }
+                        }
+                    } while (choice != 5);
+                }
+                #endregion
+
+                else
+                {
+                    Console.WriteLine("\nExiting.....");
+                }
+
+
+            } while (user != 3);
+
         }
+
+
     }
 }

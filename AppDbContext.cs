@@ -2,8 +2,6 @@
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.Text;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 
 namespace LMS
 {
