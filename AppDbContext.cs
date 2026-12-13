@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using LMS.Migrations;
+//using LMS.Models;
 
 namespace LMS
 {
