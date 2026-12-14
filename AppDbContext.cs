@@ -1,14 +1,14 @@
-﻿using System;
+using System;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.Text;
-//<<<<<<< HEAD
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-//=======
+//<<<<<<<<< Temporary merge branch 1
 using LMS.Migrations;
 //using LMS.Models;
-//>>>>>>> origin/Mohammed
+//=========
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+//>>>>>>>>> Temporary merge branch 2
 
 namespace LMS
 {
@@ -17,7 +17,7 @@ namespace LMS
         protected override void OnConfiguring(DbContextOptionsBuilder options)
         {
             options.UseSqlServer(
-                           "Server=.\\SQLEXPRESS02;Database=LibraryDB;Trusted_Connection=True;TrustServerCertificate=True;");
+                           "Server=.\\DB;Database=LibraryDB;Trusted_Connection=True;TrustServerCertificate=True;");
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
