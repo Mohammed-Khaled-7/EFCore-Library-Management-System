@@ -17,7 +17,7 @@ namespace LMS
         protected override void OnConfiguring(DbContextOptionsBuilder options)
         {
             options.UseSqlServer(
-                           "Server=.\\DB;Database=LibraryDB;Trusted_Connection=True;TrustServerCertificate=True;");
+                           "Server=.\\SQLEXPRESS02;Database=LibraryDB;Trusted_Connection=True;TrustServerCertificate=True;");
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
