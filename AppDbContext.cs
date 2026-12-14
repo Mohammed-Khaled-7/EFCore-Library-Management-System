@@ -2,6 +2,13 @@
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.Text;
+//<<<<<<< HEAD
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+//=======
+using LMS.Migrations;
+//using LMS.Models;
+//>>>>>>> origin/Mohammed
 
 namespace LMS
 {
