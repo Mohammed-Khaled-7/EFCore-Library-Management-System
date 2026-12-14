@@ -11,6 +11,7 @@ namespace LMS.Configures
     {
         public void Configure(EntityTypeBuilder<Category> builder)
         {
+            builder.ToTable("Categories");
             builder.Property(c => c.Title)
                 .IsRequired()
                 .HasMaxLength(50);

@@ -11,6 +11,7 @@ namespace LMS.Configures
     {
         public void Configure(EntityTypeBuilder<Fine> builder)
         {
+            builder.ToTable("Fines");
             builder.Property(f => f.Amount)
                 .HasColumnType("decimal(6,2)")
                 .IsRequired();

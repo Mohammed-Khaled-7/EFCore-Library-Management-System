@@ -1,8 +1,8 @@
 ﻿using LMS.Migrations;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
+using LMS.Models;
 
-//using LMS.Models;
 namespace LMS
 {
     public class Program
@@ -12,9 +12,9 @@ namespace LMS
         {
             using var context = new AppDbContext();
 
-            //context.Database.Migrate(); // This will Apply Migrates When App Start
+            context.Database.Migrate();
 
-            Methods methods = new Methods(context); // We will use it to call unStatic methods (All methods except Take input())
+            Methods methods = new Methods(context);
 
             int user;
 
@@ -137,57 +137,80 @@ namespace LMS
                 #region Member
                 else if (user == 2)
                 {
-                    int choice;
-                    do
+                    var member = new Member();
+
+                    Console.Write("Enter Your ID:");
+                    int ID = Methods.TakeInput(x => x > 0);
+
+
+                    if (context.Members.Contains(new Member { Id = ID }))
                     {
-                        Console.WriteLine("\nWelcome! What do you want to do today?\n");
-                        Console.WriteLine("[1] Serach Book");
-                        Console.WriteLine("[2] Borrow a Book");
-                        Console.WriteLine("[3] Return a Book");
-                        Console.WriteLine("[4] Pay a Fine");
-                        Console.WriteLine("[5] Logout");
+                        member = context.Members.First(m => m.Id == ID);
 
-                        choice = Methods.TakeInput(x => x >= 1 && x <= 5);
-
-                        switch (choice)
+                        int choice;
+                        do
                         {
-                            case 1:
-                                {
-                                    Console.WriteLine("Search by?");
-                                    Console.WriteLine("[1] Title\t\t[2] Category\t\t [3] Author");
-                                    int Type = Methods.TakeInput(x=> x>=1 && x <= 3);
-                                    methods.SearchBookBy(Type == 1?"Title" : Type == 2 ? "Category" : "Author");
-                                    break;
-                                }
-                            case 2:
-                                {
-                                    Console.Write("Enter Book ID:");
-                                    int id = Methods.TakeInput(x => x > 0);
-                                    methods.Borrow(id);
-                                    break;
-                                }
-                            case 3:
-                                {
-                                    Console.Write("Enter Book ID:");
-                                    int id = Methods.TakeInput(x => x > 0);
-                                    methods.ReturnBook(id);
-                                    break;
-                                }
-                            case 4:
-                                {
-                                    Console.Write("Enter Book ID:");
-                                    int id = Methods.TakeInput(x => x > 0);
-                                    methods.PayFine(id);
-                                    break;
-                                }
-                            case 5:
-                                {
-                                    Console.WriteLine("Logining Out........");
-                                    break;
-                                }
-                        }
-                    } while (choice != 5);
+                            Console.WriteLine($"\nWelcome {member.Name}! What do you want to do today?\n");
+                            Console.WriteLine("[1] Display My Info");
+                            Console.WriteLine("[2] Serach Book");
+                            Console.WriteLine("[3] Borrow a Book");
+                            Console.WriteLine("[4] Return a Book");
+                            Console.WriteLine("[5] Pay a Fine");
+                            Console.WriteLine("[6] Logout");
+
+                            choice = Methods.TakeInput(x => x >= 1 && x <= 6);
+
+                            switch (choice)
+                            {
+                                case 1:
+                                    {
+                                        Console.Write($"ID: {member.Id}\tName: {member.Name}\tEmail:{member.Email}\tStatus: ");
+                                        Console.ForegroundColor = member.Status == MemberStatus.Active ? ConsoleColor.Green : ConsoleColor.Red;
+                                        Console.Write(member.Status);
+                                        Console.ForegroundColor = ConsoleColor.White;
+                                        break;
+                                    }
+                                case 2:
+                                    {
+                                        Console.WriteLine("Search by?");
+                                        Console.WriteLine("[1] Title\t\t[2] Category\t\t [3] Author");
+                                        int Type = Methods.TakeInput(x => x >= 1 && x <= 3);
+                                        methods.SearchBookBy(Type == 1 ? "Title" : Type == 2 ? "Category" : "Author");
+                                        break;
+                                    }
+                                case 3:
+                                    {
+                                        Console.Write("Enter Book ID:");
+                                        int id = Methods.TakeInput(x => x > 0);
+                                        methods.Borrow(id);
+                                        break;
+                                    }
+                                case 4:
+                                    {
+                                        Console.Write("Enter Book ID:");
+                                        int id = Methods.TakeInput(x => x > 0);
+                                        methods.ReturnBook(id);
+                                        break;
+                                    }
+                                case 5:
+                                    {
+                                        Console.Write("Enter Book ID:");
+                                        int id = Methods.TakeInput(x => x > 0);
+                                        methods.PayFine(id);
+                                        break;
+                                    }
+                                case 6:
+                                    {
+                                        Console.WriteLine("Logining Out........");
+                                        break;
+                                    }
+                            }
+                        } while (choice != 6);
+                    }
+                    else
+                        Console.WriteLine("\nNot Found!");
                 }
+
                 #endregion
 
                 else

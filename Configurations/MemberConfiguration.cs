@@ -11,6 +11,7 @@ namespace LMS.Configures
     {
         public void Configure(EntityTypeBuilder<Member> builder)
         {
+            builder.ToTable("Members");
             builder.Property(m => m.Name)
                 .IsRequired()
                 .HasMaxLength(50);
