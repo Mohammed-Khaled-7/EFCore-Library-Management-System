@@ -45,7 +45,7 @@ namespace LMS.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Author");
+                    b.ToTable("Authors", (string)null);
 
                     b.HasData(
                         new
@@ -129,7 +129,7 @@ namespace LMS.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("Book");
+                    b.ToTable("Books", (string)null);
 
                     b.HasData(
                         new
@@ -253,7 +253,7 @@ namespace LMS.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Category");
+                    b.ToTable("Categories", (string)null);
 
                     b.HasData(
                         new
@@ -329,7 +329,7 @@ namespace LMS.Migrations
                     b.HasIndex("LoanId")
                         .IsUnique();
 
-                    b.ToTable("Fine");
+                    b.ToTable("Fines", (string)null);
                 });
 
             modelBuilder.Entity("LMS.Models.Loan", b =>
@@ -365,7 +365,7 @@ namespace LMS.Migrations
 
                     b.HasIndex("MemberId");
 
-                    b.ToTable("Loan");
+                    b.ToTable("Loans", (string)null);
                 });
 
             modelBuilder.Entity("LMS.Models.Member", b =>
@@ -405,7 +405,7 @@ namespace LMS.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Member");
+                    b.ToTable("Members", (string)null);
 
                     b.HasData(
                         new

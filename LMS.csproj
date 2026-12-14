@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Configures\" />
+    <Folder Include="Configurations\" />
   </ItemGroup>
 
 </Project>
