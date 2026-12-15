@@ -58,6 +58,7 @@ namespace LMS
                                 }
                             case 2:
                                 {
+                                    Console.Write("Enter Member ID: ");
                                     int id = Methods.TakeInput(x => x > 0);
                                     methods.DisplayMemberData(id);
                                     break;
@@ -180,23 +181,19 @@ namespace LMS
                                     }
                                 case 3:
                                     {
-                                        Console.Write("Enter Book ID:");
-                                        int id = Methods.TakeInput(x => x > 0);
-                                        methods.Borrow(id);
+                                        methods.Borrow(ID);
                                         break;
                                     }
                                 case 4:
                                     {
-                                        Console.Write("Enter Book ID:");
-                                        int id = Methods.TakeInput(x => x > 0);
-                                        methods.ReturnBook(id);
+
+                                        methods.ReturnBook(ID);
                                         break;
                                     }
                                 case 5:
                                     {
-                                        Console.Write("Enter Book ID:");
-                                        int id = Methods.TakeInput(x => x > 0);
-                                        methods.PayFine(id);
+
+                                        methods.PayFine(ID);
                                         break;
                                     }
                                 case 6:
