@@ -45,9 +45,8 @@ namespace LMS
                         Console.WriteLine("[11] Remove a Book");
                         Console.WriteLine("[12] Remove a Category"); //We also have to remove all books in this Category
                         Console.WriteLine("[13] Remove an Author"); // We also have to remove all books for this Author
-                        Console.WriteLine("[14] Change fine per day");
-                        Console.WriteLine("[15] Logout");
-                        choice = Methods.TakeInput(x => x >= 1 && x <= 15);
+                        Console.WriteLine("[14] Logout");
+                        choice = Methods.TakeInput(x => x >= 1 && x <= 14);
 
                         switch (choice)
                         {
@@ -118,11 +117,8 @@ namespace LMS
                                     methods.Remove("Author");
                                     break;
                                 }
+                            
                             case 14:
-                                {
-                                    break;
-                                }
-                            case 15:
                                 {
                                     Console.WriteLine("Logining Out......");
                                     break;
@@ -130,7 +126,7 @@ namespace LMS
 
                         }
 
-                    } while (choice != 15);
+                    } while (choice != 14);
 
                 }
                 #endregion
@@ -144,7 +140,7 @@ namespace LMS
                     int ID = Methods.TakeInput(x => x > 0);
 
 
-                    if (context.Members.Contains(new Member { Id = ID }))
+                    if (context.Members.Any(m=> m.Id == ID))
                     {
                         member = context.Members.First(m => m.Id == ID);
 

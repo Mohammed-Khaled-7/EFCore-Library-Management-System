@@ -15,20 +15,9 @@ namespace LMS.Configures
             builder.Property(l => l.LoanDate)
                 .IsRequired();
 
-            builder.Property(l => l.DueDate)
-                .IsRequired();
-
             builder.Property(l => l.Status)
                  .HasConversion<string>()
                 .IsRequired();
-
-            builder.HasOne(l => l.Member)
-                .WithMany(m => m.Loans)
-                .HasForeignKey(l => l.MemberId);
-
-            builder.HasOne(l => l.Book)
-                .WithMany(b => b.Loans)
-                .HasForeignKey(l => l.BookId);
 
             builder.HasOne(l => l.Fine)
                 .WithOne(f => f.Loan)

@@ -20,5 +20,6 @@ public class Member : BaseEntity
 
     public MemberStatus Status { get; set; } = MemberStatus.Active;
 
-    public ICollection<Loan> Loans { get; set; } = new List<Loan>();
+    public MemberLoan? MemberLoan { get; set; }
+
 }

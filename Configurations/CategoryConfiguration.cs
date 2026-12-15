@@ -18,6 +18,7 @@ namespace LMS.Configures
 
             builder.Property(c => c.Description)
                 .HasMaxLength(100);
+
             builder.HasData(
                 new Category
                 {

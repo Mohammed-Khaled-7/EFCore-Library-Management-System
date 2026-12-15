@@ -139,11 +139,6 @@ namespace LMS
         }
         public void DisplayMemberData(int id)
         {
-            /*
-            search for the member
-            if found: display its data
-            else cw(not found)
-             */
 
             var member = context.Members.FirstOrDefault(m => m.Id == id);
 
@@ -164,16 +159,11 @@ namespace LMS
             }
 
         }
-        public void AddNew(string Type) // Inserting data in data base using _context
+        public void AddNew(string Type)
         {
             bool added = false;
             if (Type == "Member")
             {
-                /*
-                 Method implemintation
-                 */
-
-
                 string name;
                 do
                 {
@@ -208,13 +198,13 @@ namespace LMS
                     Console.Write("Enter Member Phone Number: ");
                     phone = Console.ReadLine() ?? "";
 
-                    if (!System.Text.RegularExpressions.Regex.IsMatch( phone, @"^01[0125][0-9]{8}$"))
+                    if (!System.Text.RegularExpressions.Regex.IsMatch(phone, @"^01[0125][0-9]{8}$"))
                     {
                         Console.WriteLine("Invalid Phone Number. Example: 01012345678");
                     }
 
-                } while (!System.Text.RegularExpressions.Regex.IsMatch( phone, @"^01[0125][0-9]{8}$"));
-                
+                } while (!System.Text.RegularExpressions.Regex.IsMatch(phone, @"^01[0125][0-9]{8}$"));
+
                 string address;
 
                 do
@@ -282,10 +272,10 @@ namespace LMS
                     Console.Write("Enter Publication Year: ");
                     publicationYear = TakeInput(x => x > 0);
 
-                    if (publicationYear > DateTime.Now.Year)
-                        Console.WriteLine("Publication Year cannot be in the future.");
+                    if (publicationYear > DateTime.Now.Year || publicationYear < 1950)
+                        Console.WriteLine("Publication Year cannot be in the future or Before 1950.");
 
-                } while (publicationYear > DateTime.Now.Year);
+                } while (publicationYear > DateTime.Now.Year || publicationYear < 1950);
 
 
                 // 4. Total Copies
@@ -315,7 +305,7 @@ namespace LMS
 
                 do
                 {
-                    Console.Write("Enter Author ID: ");
+                    Console.Write("\nEnter Author ID: ");
                     authorId = TakeInput(x => x > 0);
 
                     if (!context.Authors.Any(a => a.Id == authorId))
@@ -360,112 +350,112 @@ namespace LMS
 
                 added = true;
             }
-                else if (Type == "Category")
+            else if (Type == "Category")
+            {
+                // Category Title
+                string title;
+
+                do
                 {
-                    // Category Title
-                    string title;
+                    Console.Write("Enter Category Title: ");
+                    title = Console.ReadLine() ?? "";
 
-                    do
+                    if (string.IsNullOrWhiteSpace(title) || title.Length > 50)
                     {
-                        Console.Write("Enter Category Title: ");
-                        title = Console.ReadLine() ?? "";
+                        Console.WriteLine("Title is required and must not exceed 50 characters.");
+                    }
 
-                        if (string.IsNullOrWhiteSpace(title) || title.Length > 50)
-                        {
-                            Console.WriteLine("Title is required and must not exceed 50 characters.");
-                        }
-
-                    } while (string.IsNullOrWhiteSpace(title) || title.Length > 50);
+                } while (string.IsNullOrWhiteSpace(title) || title.Length > 50);
 
 
-                    // Category Description
-                    string description;
+                // Category Description
+                string description;
 
-                    do
-                    {
-                        Console.Write("Enter Category Description: ");
-                        description = Console.ReadLine() ?? "";
-
-                        if (description.Length > 100)
-                        {
-                            Console.WriteLine("Description must not exceed 100 characters.");
-                        }
-
-                    } while (description.Length > 100);
-
-
-                    // Create Category
-                    var category = new Category
-                    {
-                        Title = title,
-                        Description = description
-                    };
-
-                    context.Categories.Add(category);
-                    context.SaveChanges();
-
-                    added = true;
-                }
-
-                else if (Type == "Author")
+                do
                 {
-                    string firstName;
-                    do
+                    Console.Write("Enter Category Description: ");
+                    description = Console.ReadLine() ?? "";
+
+                    if (description.Length > 100)
                     {
-                        Console.Write("Enter Author First Name: ");
-                        firstName = Console.ReadLine() ?? "";
+                        Console.WriteLine("Description must not exceed 100 characters.");
+                    }
 
-                        if (string.IsNullOrWhiteSpace(firstName) || firstName.Length > 20)
-                            Console.WriteLine("First Name is required and must not exceed 20 characters.");
-
-                    } while (string.IsNullOrWhiteSpace(firstName) || firstName.Length > 20);
+                } while (description.Length > 100);
 
 
-                    string lastName;
-                    do
+                // Create Category
+                var category = new Category
+                {
+                    Title = title,
+                    Description = description
+                };
+
+                context.Categories.Add(category);
+                context.SaveChanges();
+
+                added = true;
+            }
+
+            else if (Type == "Author")
+            {
+                string firstName;
+                do
+                {
+                    Console.Write("Enter Author First Name: ");
+                    firstName = Console.ReadLine() ?? "";
+
+                    if (string.IsNullOrWhiteSpace(firstName) || firstName.Length > 20)
+                        Console.WriteLine("First Name is required and must not exceed 20 characters.");
+
+                } while (string.IsNullOrWhiteSpace(firstName) || firstName.Length > 20);
+
+
+                string lastName;
+                do
+                {
+                    Console.Write("Enter Author Last Name: ");
+                    lastName = Console.ReadLine() ?? "";
+
+                    if (string.IsNullOrWhiteSpace(lastName) || lastName.Length > 20)
+                        Console.WriteLine("Last Name is required and must not exceed 20 characters.");
+
+                } while (string.IsNullOrWhiteSpace(lastName) || lastName.Length > 20);
+
+
+                DateOnly dateOfBirth;
+
+                do
+                {
+                    Console.Write("Enter Date Of Birth (yyyy-MM-dd): ");
+                    string date = Console.ReadLine() ?? "";
+
+                    if (!DateOnly.TryParseExact(
+                        date,
+                        "yyyy-MM-dd",
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        System.Globalization.DateTimeStyles.None,
+                        out dateOfBirth) || dateOfBirth > DateOnly.FromDateTime(DateTime.Today))
                     {
-                        Console.Write("Enter Author Last Name: ");
-                        lastName = Console.ReadLine() ?? "";
+                        Console.WriteLine("Invalid Date Of Birth.");
+                        dateOfBirth = DateOnly.MaxValue;
+                    }
 
-                        if (string.IsNullOrWhiteSpace(lastName) || lastName.Length > 20)
-                            Console.WriteLine("Last Name is required and must not exceed 20 characters.");
-
-                    } while (string.IsNullOrWhiteSpace(lastName) || lastName.Length > 20);
+                } while (dateOfBirth == DateOnly.MaxValue);
 
 
-                    DateOnly dateOfBirth;
+                var author = new Author
+                {
+                    FirstName = firstName,
+                    LastName = lastName,
+                    DateOfBirth = dateOfBirth
+                };
 
-                    do
-                    {
-                        Console.Write("Enter Date Of Birth (yyyy-MM-dd): ");
-                        string date = Console.ReadLine() ?? "";
+                context.Authors.Add(author);
+                context.SaveChanges();
 
-                        if (!DateOnly.TryParseExact(
-                            date,
-                            "yyyy-MM-dd",
-                            System.Globalization.CultureInfo.InvariantCulture,
-                            System.Globalization.DateTimeStyles.None,
-                            out dateOfBirth) || dateOfBirth > DateOnly.FromDateTime(DateTime.Today))
-                        {
-                            Console.WriteLine("Invalid Date Of Birth.");
-                            dateOfBirth = DateOnly.MaxValue;
-                        }
-
-                    } while (dateOfBirth == DateOnly.MaxValue);
-
-
-                    var author = new Author
-                    {
-                        FirstName = firstName,
-                        LastName = lastName,
-                        DateOfBirth = dateOfBirth
-                    };
-
-                    context.Authors.Add(author);
-                    context.SaveChanges();
-
-                    added = true;
-                }
+                added = true;
+            }
 
 
             else
@@ -473,46 +463,43 @@ namespace LMS
                 Console.WriteLine("\nInvalid Type\n");
             }
             Console.ForegroundColor = added ? ConsoleColor.Green : ConsoleColor.Red;
-            Console.WriteLine(added ? "Adding Succeded" : "Adding failed");
+            Console.WriteLine(added ? "\nAdding Succeded" : "\nAdding failed");
             Console.ForegroundColor = ConsoleColor.White;
         }
 
-        public void Remove(string Type) // Don`t Forget to check before removing 
+        public void Remove(string Type) // Don`t Forget to check before removing // needs editing
         {
             bool removed = false;
             Console.Write($"Enter The {Type} ID:");
             int id = TakeInput(x => x > 0);
 
-                /*
-                 Method implemintation
-                 */
-                if (Type == "Member")
-                {
-                    var member = context.Members
-                        .FirstOrDefault(m => m.Id == id);
+            if (Type == "Member")
+            {
+                var member = context.Members
+                    .FirstOrDefault(m => m.Id == id);
 
-                    if (member == null)
+                if (member == null)
+                {
+                    Console.WriteLine("Member Not Found.");
+                }
+                else
+                {
+                    bool hasLoans = context.MemberLoans //------------------------------
+                        .Any(ml => ml.MemberId == id);
+
+                    if (hasLoans)
                     {
-                        Console.WriteLine("Member Not Found.");
+                        Console.WriteLine("Cannot remove this Member because they have Loans.");
                     }
                     else
                     {
-                        bool hasLoans = context.Loans
-                            .Any(l => l.MemberId == id);
+                        context.Members.Remove(member);
+                        context.SaveChanges();
 
-                        if (hasLoans)
-                        {
-                            Console.WriteLine("Cannot remove this Member because they have Loans.");
-                        }
-                        else
-                        {
-                            context.Members.Remove(member);
-                            context.SaveChanges();
-
-                            removed = true;
-                        }
+                        removed = true;
                     }
                 }
+            }
 
             else if (Type == "Book")
             {
@@ -525,8 +512,8 @@ namespace LMS
                 }
                 else
                 {
-                    bool hasLoans = context.Loans
-                        .Any(l => l.BookId == id);
+                    bool hasLoans = context.MemberLoans //--------------------------------
+                        .Any(ml => ml.BookId == id);
 
                     if (hasLoans)
                     {
@@ -603,7 +590,7 @@ namespace LMS
                 Console.WriteLine("\nInvalid Type\n");
             }
             Console.ForegroundColor = removed ? ConsoleColor.Green : ConsoleColor.Red;
-            Console.WriteLine(removed ? "Removing Succeded" : "Removing failed");
+            Console.WriteLine(removed ? "\nRemoving Succeded" : "\nRemoving failed");
             Console.ForegroundColor = ConsoleColor.White;
         }
         #endregion
@@ -678,9 +665,9 @@ namespace LMS
             }
         }
 
-        public void Borrow(int ID)
+        public void Borrow(int ID) // Edited
         {
-            // Implemintaion
+
             var member = context.Members
                 .FirstOrDefault(m => m.Id == ID);
 
@@ -713,38 +700,46 @@ namespace LMS
                 Console.WriteLine("No Available Copies.");
                 return;
             }
-            bool alreadyBorrowed = context.Loans.Any(l =>
-                l.MemberId == ID &&
-                l.BookId == bookId &&
-                l.Status == LoanStatus.Borrowed );
+            bool alreadyBorrowed = context.MemberLoans.Any(ml => ml.BookId == bookId); //-------------
+
 
             if (alreadyBorrowed)
             {
                 Console.WriteLine("You have already borrowed this book and haven't returned it yet.");
                 return;
             }
-            var loan = new Loan
+
+            var Loan = new Loan
+            {
+                LoanDate = DateTime.UtcNow,
+                Status = LoanStatus.Borrowed
+            };
+            context.Loans.Add(Loan);
+            context.SaveChanges();
+
+            var newLoan = context.Loans.Last();
+
+            var memberLoan = new MemberLoan
             {
                 MemberId = ID,
                 BookId = bookId,
-                LoanDate = DateTime.UtcNow,
                 DueDate = DateTime.UtcNow.AddDays(14),
-                Status = LoanStatus.Borrowed
+                LoanId = newLoan.Id
             };
-
-            book.AvailableCopies --;
-
-            context.Loans.Add(loan);
-
+            context.MemberLoans.Add(memberLoan);
             context.SaveChanges();
 
+            book.AvailableCopies--;
+
+
+
             Console.WriteLine("Book Borrowed Successfully!");
-            Console.WriteLine($"Due Date: {loan.DueDate:d}");
+            Console.WriteLine($"Due Date: {memberLoan.DueDate:d}");
         }
-        
-        public void ReturnBook(int id)
+
+        public void ReturnBook(int id) // Edited
         {
-            // Implemintaion
+
 
             var member = context.Members
                 .FirstOrDefault(m => m.Id == id);
@@ -767,27 +762,28 @@ namespace LMS
                 return;
             }
 
-            var loan = context.Loans.FirstOrDefault(l =>
-                l.MemberId == id &&
-                l.BookId == bookId &&
-                (l.Status == LoanStatus.Borrowed ||
-                 l.Status == LoanStatus.Overdue));
+            var memberloan = context.MemberLoans.FirstOrDefault(ml => ml.MemberId == id && ml.BookId == bookId);
+               
 
-            if (loan == null)
+            if (memberloan == null)
             {
                 Console.WriteLine("You don't have an active loan for this book.");
                 return;
             }
 
-            loan.ReturnDate = DateTime.UtcNow;
+            memberloan.ReturnDate = DateTime.UtcNow;
+
+            var loan = context.Loans.FirstOrDefault(l => l.Id == memberloan.LoanId);
+
             loan.Status = LoanStatus.Returned;
 
             book.AvailableCopies++;
-            if (loan.ReturnDate.Value.Date > loan.DueDate.Date)
-            {
-                int lateDays = (loan.ReturnDate.Value.Date - loan.DueDate.Date).Days;
 
-                decimal fineAmount = lateDays * 5;
+            if (memberloan.ReturnDate.Value.Date > memberloan.DueDate.Date)
+            {
+                int lateDays = (memberloan.ReturnDate.Value.Date - memberloan.DueDate.Date).Days;
+
+                decimal fineAmount = lateDays * 0.1m * book.Price ;
 
                 Fine fine = new Fine
                 {
@@ -807,53 +803,53 @@ namespace LMS
 
             Console.WriteLine("Book Returned Successfully!");
         }
-        
 
-        public void PayFine(int id)
-        {
-            /*Calculates fine and display it to the member
-             if the member payed then change the status to "Paid"
-             */
-            var fines = context.Fines
-                 .Include(f => f.Loan)
-                 .ThenInclude(l => l.Book)
-                 .Where(f => f.Loan.MemberId == id &&
-                  f.Status == FineStatus.Pending)
-                 .ToList();
 
-            if (!fines.Any())
-            {
-                Console.WriteLine("You don't have any pending fines.");
-                return;
-            }
+        //public void PayFine(int id) // nedds Editing
+        //{
+        //    /*Calculates fine and display it to the member
+        //     if the member payed then change the status to "Paid"
+        //     */
+        //    var fines = context.Fines
+        //         .Include(f => f.Loan)
+        //         .ThenInclude(l => l.Book)
+        //         .Where(f => f.Loan.MemberId == id &&
+        //          f.Status == FineStatus.Pending)
+        //         .ToList();
 
-            Console.WriteLine("Your Pending Fines:");
+        //    if (!fines.Any())
+        //    {
+        //        Console.WriteLine("You don't have any pending fines.");
+        //        return;
+        //    }
 
-            foreach (var fine in fines)
-            {
-                Console.WriteLine(
-                    $"Fine ID: {fine.Id} | Book: {fine.Loan.Book.Title} | Amount: {fine.Amount} EGP");
-            }
+        //    Console.WriteLine("Your Pending Fines:");
 
-            Console.Write("Enter Fine ID to pay: ");
-            int fineId = TakeInput(x => x > 0);
+        //    foreach (var fine in fines)
+        //    {
+        //        Console.WriteLine(
+        //            $"Fine ID: {fine.Id} | Book: {fine.Loan.Book.Title} | Amount: {fine.Amount} EGP");
+        //    }
 
-            var selectedFine = fines.FirstOrDefault(f => f.Id == fineId);
+        //    Console.Write("Enter Fine ID to pay: ");
+        //    int fineId = TakeInput(x => x > 0);
 
-            if (selectedFine == null)
-            {
-                Console.WriteLine("Invalid Fine ID.");
-                return;
-            }
+        //    var selectedFine = fines.FirstOrDefault(f => f.Id == fineId);
 
-            selectedFine.Status = FineStatus.Paid;
-            selectedFine.PaidDate = DateTime.UtcNow;
+        //    if (selectedFine == null)
+        //    {
+        //        Console.WriteLine("Invalid Fine ID.");
+        //        return;
+        //    }
 
-            context.SaveChanges();
+        //    selectedFine.Status = FineStatus.Paid;
+        //    selectedFine.PaidDate = DateTime.UtcNow;
 
-            Console.WriteLine("Fine Paid Successfully!");
+        //    context.SaveChanges();
 
-        }
+        //    Console.WriteLine("Fine Paid Successfully!");
+
+        //}
         #endregion
     }
 }

@@ -21,9 +21,7 @@ namespace LMS.Configures
                 .IsRequired()
                 .HasMaxLength(20);
 
-            builder.HasMany(a => a.Books)
-                .WithOne(b => b.Author)
-                .HasForeignKey(b => b.AuthorId);
+            
 
             builder.HasData(
                 new Author
