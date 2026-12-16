@@ -12,8 +12,10 @@ namespace LMS.Configures
         public void Configure(EntityTypeBuilder<Loan> builder)
         {
             builder.ToTable("Loans");
+
             builder.Property(l => l.LoanDate)
-                .IsRequired();
+                .IsRequired()
+                .HasDefaultValueSql("GetDate()");
 
             builder.Property(l => l.Status)
                  .HasConversion<string>()

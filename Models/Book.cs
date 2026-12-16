@@ -24,5 +24,5 @@ public class Book : BaseEntity
     public int CategoryId { get; set; }
     public Category Category { get; set; } = null!;
 
-    public MemberLoan? MemberLoan { get; set; }
+    public ICollection<MemberLoan>? MemberLoans { get; set; }
 }

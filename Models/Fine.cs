@@ -10,7 +10,7 @@ public class Fine : BaseEntity
 {
     public decimal Amount { get; set; }
 
-    public DateTime IssuedDate { get; set; } = DateTime.UtcNow;
+    public DateTime IssuedDate { get; set; } = DateTime.Now;
 
     public DateTime? PaidDate { get; set; }
 

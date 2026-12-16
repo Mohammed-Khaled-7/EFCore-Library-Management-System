@@ -4,7 +4,7 @@ using System.Text;
 
 namespace LMS.Models
 {
-    public class MemberLoan : BaseEntity
+    public class MemberLoan
     {
         public DateTime DueDate { get; set; }
         public DateTime? ReturnDate { get; set; }

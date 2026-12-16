@@ -28,7 +28,8 @@ namespace LMS.Configures
                 .HasMaxLength(100);
 
             builder.Property(m => m.MembershipDate)
-                .IsRequired();
+                .IsRequired()
+                .HasDefaultValueSql("GetDate()");
 
             builder.Property(m => m.Status)
                 .HasConversion<string>()

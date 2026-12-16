@@ -7,7 +7,7 @@ namespace LMS.Models;
 public class Loan : BaseEntity
 {
     
-    public DateTime LoanDate { get; set; } = DateTime.UtcNow;
+    public DateTime LoanDate { get; set; } = DateTime.Now;
 
     public LoanStatus Status { get; set; } = LoanStatus.Borrowed;
     public Fine? Fine { get; set; }

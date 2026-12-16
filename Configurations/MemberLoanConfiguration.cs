@@ -13,14 +13,22 @@ namespace LMS.Configurations
         public void Configure(EntityTypeBuilder<MemberLoan> builder)
         {
             builder.ToTable("MemberLoans");
+            builder.HasKey(m => new
+            {
+                m.MemberId,
+                m.LoanId,
+                m.BookId
+            });
 
             builder.HasOne(ml => ml.Member)
-                .WithOne(m => m.MemberLoan)
-                .HasForeignKey<MemberLoan>(m => m.MemberId);
+                .WithMany(m => m.MemberLoans)
+                .HasForeignKey(m => m.MemberId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(ml => ml.Book)
-                .WithOne(b => b.MemberLoan)
-                .HasForeignKey<MemberLoan>(m => m.BookId);
+                .WithMany(b => b.MemberLoans)
+                .HasForeignKey(m => m.BookId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasOne(ml => ml.Loan)
                 .WithOne(l => l.MemberLoan)

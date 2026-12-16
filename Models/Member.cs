@@ -16,10 +16,10 @@ public class Member : BaseEntity
 
     public string Address { get; set; } = string.Empty;
 
-    public DateTime MembershipDate { get; set; } = DateTime.UtcNow;
+    public DateTime MembershipDate { get; set; } = DateTime.Now;
 
     public MemberStatus Status { get; set; } = MemberStatus.Active;
 
-    public MemberLoan? MemberLoan { get; set; }
+    public ICollection<MemberLoan>? MemberLoans { get; set; }
 
 }

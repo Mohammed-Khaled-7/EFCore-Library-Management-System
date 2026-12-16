@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace LMS.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261214090815_ChangeTableNames")]
-    partial class ChangeTableNames
+    [Migration("20261216084728_EditDependency")]
+    partial class EditDependency
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -315,7 +315,9 @@ namespace LMS.Migrations
                         .HasColumnType("decimal(6,2)");
 
                     b.Property<DateTime>("IssuedDate")
-                        .HasColumnType("datetime2");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GetDate()");
 
                     b.Property<int>("LoanId")
                         .HasColumnType("int");
@@ -343,30 +345,16 @@ namespace LMS.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("BookId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("DueDate")
-                        .HasColumnType("datetime2");
-
                     b.Property<DateTime>("LoanDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("MemberId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ReturnDate")
-                        .HasColumnType("datetime2");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GetDate()");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("BookId");
-
-                    b.HasIndex("MemberId");
 
                     b.ToTable("Loans", (string)null);
                 });
@@ -390,7 +378,9 @@ namespace LMS.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("MembershipDate")
-                        .HasColumnType("datetime2");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GetDate()");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -563,18 +553,45 @@ namespace LMS.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LMS.Models.MemberLoan", b =>
+                {
+                    b.Property<int>("MemberId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LoanId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ReturnDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("MemberId", "LoanId", "BookId");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("LoanId")
+                        .IsUnique();
+
+                    b.ToTable("MemberLoans", (string)null);
+                });
+
             modelBuilder.Entity("LMS.Models.Book", b =>
                 {
                     b.HasOne("LMS.Models.Author", "Author")
                         .WithMany("Books")
                         .HasForeignKey("AuthorId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("LMS.Models.Category", "Category")
                         .WithMany("Books")
                         .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Author");
@@ -593,21 +610,29 @@ namespace LMS.Migrations
                     b.Navigation("Loan");
                 });
 
-            modelBuilder.Entity("LMS.Models.Loan", b =>
+            modelBuilder.Entity("LMS.Models.MemberLoan", b =>
                 {
                     b.HasOne("LMS.Models.Book", "Book")
-                        .WithMany("Loans")
+                        .WithMany("MemberLoans")
                         .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("LMS.Models.Loan", "Loan")
+                        .WithOne("MemberLoan")
+                        .HasForeignKey("LMS.Models.MemberLoan", "LoanId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("LMS.Models.Member", "Member")
-                        .WithMany("Loans")
+                        .WithMany("MemberLoans")
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Book");
+
+                    b.Navigation("Loan");
 
                     b.Navigation("Member");
                 });
@@ -619,7 +644,7 @@ namespace LMS.Migrations
 
             modelBuilder.Entity("LMS.Models.Book", b =>
                 {
-                    b.Navigation("Loans");
+                    b.Navigation("MemberLoans");
                 });
 
             modelBuilder.Entity("LMS.Models.Category", b =>
@@ -630,11 +655,14 @@ namespace LMS.Migrations
             modelBuilder.Entity("LMS.Models.Loan", b =>
                 {
                     b.Navigation("Fine");
+
+                    b.Navigation("MemberLoan")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("LMS.Models.Member", b =>
                 {
-                    b.Navigation("Loans");
+                    b.Navigation("MemberLoans");
                 });
 #pragma warning restore 612, 618
         }

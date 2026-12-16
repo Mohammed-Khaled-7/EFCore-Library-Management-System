@@ -1,5 +1,4 @@
-﻿using LMS.Migrations;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using LMS.Models;
 
@@ -47,7 +46,7 @@ namespace LMS
                         Console.WriteLine("[13] Remove an Author"); // We also have to remove all books for this Author
                         Console.WriteLine("[14] Logout");
                         choice = Methods.TakeInput(x => x >= 1 && x <= 14);
-
+                        Console.Clear();
                         switch (choice)
                         {
                             case 1:
@@ -117,9 +116,10 @@ namespace LMS
                                     methods.Remove("Author");
                                     break;
                                 }
-                            
+
                             case 14:
                                 {
+                                    Console.Clear();
                                     Console.WriteLine("Logining Out......");
                                     break;
                                 }
@@ -140,23 +140,40 @@ namespace LMS
                     int ID = Methods.TakeInput(x => x > 0);
 
 
-                    if (context.Members.Any(m=> m.Id == ID))
+                    if (context.Members.Any(m => m.Id == ID))
                     {
                         member = context.Members.First(m => m.Id == ID);
 
+                        var diffDate = DateTime.Now.AddDays(-30);
+
+                        bool hasUnPaidFines = context.Fines
+                        .Any(f => f.Loan.MemberLoan.MemberId == ID
+                        && f.Status == FineStatus.Pending
+                        && f.IssuedDate <= diffDate
+                        );
+                        if (hasUnPaidFines)
+                        {
+
+                            member.Status = MemberStatus.Suspended;
+                            context.SaveChanges();
+
+                            Console.WriteLine("Note: Your MemberShip became Suspended due to unpaid Fine\n");
+                        }
+                        
                         int choice;
                         do
                         {
-                            Console.WriteLine($"\nWelcome {member.Name}! What do you want to do today?\n");
+                            Console.WriteLine($"\n\nWelcome {member.Name}! What do you want to do today?\n");
                             Console.WriteLine("[1] Display My Info");
-                            Console.WriteLine("[2] Serach Book");
-                            Console.WriteLine("[3] Borrow a Book");
-                            Console.WriteLine("[4] Return a Book");
-                            Console.WriteLine("[5] Pay a Fine");
-                            Console.WriteLine("[6] Logout");
+                            Console.WriteLine("[2] Display All Available Books");
+                            Console.WriteLine("[3] Serach Book");
+                            Console.WriteLine("[4] Borrow a Book");
+                            Console.WriteLine("[5] Return a Book");
+                            Console.WriteLine("[6] Pay a Fine");
+                            Console.WriteLine("[7] Logout");
 
-                            choice = Methods.TakeInput(x => x >= 1 && x <= 6);
-
+                            choice = Methods.TakeInput(x => x >= 1 && x <= 7);
+                            Console.Clear();
                             switch (choice)
                             {
                                 case 1:
@@ -169,36 +186,42 @@ namespace LMS
                                     }
                                 case 2:
                                     {
+                                        methods.DisplayAvailableBooks();
+                                        break;
+                                    }
+                                case 3:
+                                    {
                                         Console.WriteLine("Search by?");
                                         Console.WriteLine("[1] Title\t\t[2] Category\t\t [3] Author");
                                         int Type = Methods.TakeInput(x => x >= 1 && x <= 3);
                                         methods.SearchBookBy(Type == 1 ? "Title" : Type == 2 ? "Category" : "Author");
                                         break;
                                     }
-                                case 3:
-                                    {
-                                        methods.Borrow(ID);
-                                        break;
-                                    }
                                 case 4:
                                     {
-
-                                        methods.ReturnBook(ID);
+                                        methods.Borrow(ID);
                                         break;
                                     }
                                 case 5:
                                     {
 
-                                        methods.PayFine(ID);
+                                        methods.ReturnBook(ID);
                                         break;
                                     }
                                 case 6:
                                     {
+
+                                        methods.PayFine(ID);
+                                        break;
+                                    }
+                                case 7:
+                                    {
+                                        Console.Clear();
                                         Console.WriteLine("Logining Out........");
                                         break;
                                     }
                             }
-                        } while (choice != 6);
+                        } while (choice != 7);
                     }
                     else
                         Console.WriteLine("\nNot Found!");

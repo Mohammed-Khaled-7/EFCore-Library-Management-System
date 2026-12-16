@@ -33,7 +33,7 @@ namespace LMS
         }
         #region Admin Methods 
 
-        public void DisplayAll(string Type) // retive(select) data from Data Base
+        public void DisplayAll(string Type) // retive(select) data from Data Base // Done
         {
             if (Type == "Member")
             {
@@ -137,7 +137,41 @@ namespace LMS
                 Console.WriteLine("\nInvalid Type\n");
             }
         }
-        public void DisplayMemberData(int id)
+
+        public void DisplayAvailableBooks()
+        {
+            var query = context.Books.Where(b => b.AvailableCopies > 0);
+
+            if (query.Count() == 0)
+            {
+                Console.WriteLine("\n There isn't Available Books to Borrow");
+                return;
+            }
+
+            var books = query.Select(b => new
+            {
+                b.Id,
+                b.Title,
+                b.Price,
+                b.AvailableCopies,
+                authorName = b.Author.FirstName + " " + b.Author.LastName,
+                categoryTitle = b.Category.Title
+
+            });
+            foreach (var book in books)
+            {
+                Console.WriteLine("--------------------------------");
+                Console.WriteLine($"Book ID: {book.Id}");
+                Console.WriteLine($"Title: {book.Title}");
+                Console.WriteLine($"Author: {book.authorName}");
+                Console.WriteLine($"Category: {book.categoryTitle}");
+                Console.WriteLine($"Price: {book.Price}");
+                Console.WriteLine($"Available Copies: {book.AvailableCopies}");
+            }
+
+
+        }
+        public void DisplayMemberData(int id)// Done
         {
 
             var member = context.Members.FirstOrDefault(m => m.Id == id);
@@ -159,7 +193,7 @@ namespace LMS
             }
 
         }
-        public void AddNew(string Type)
+        public void AddNew(string Type)// Done
         {
             bool added = false;
             if (Type == "Member")
@@ -234,7 +268,7 @@ namespace LMS
             }
             else if (Type == "Book")
             {
-                // 1. Book Title
+
                 string title;
 
                 do
@@ -248,7 +282,6 @@ namespace LMS
                 } while (string.IsNullOrWhiteSpace(title) || title.Length > 50);
 
 
-                // 2. Book Price
                 decimal price;
 
                 do
@@ -264,7 +297,6 @@ namespace LMS
                 } while (price <= 0);
 
 
-                // 3. Publication Year
                 int publicationYear;
 
                 do
@@ -278,12 +310,12 @@ namespace LMS
                 } while (publicationYear > DateTime.Now.Year || publicationYear < 1950);
 
 
-                // 4. Total Copies
+
                 Console.Write("Enter Total Copies: ");
                 int totalCopies = TakeInput(x => x > 0);
 
 
-                // 5. Available Copies
+
                 int availableCopies;
 
                 do
@@ -297,7 +329,7 @@ namespace LMS
                 } while (availableCopies > totalCopies);
 
 
-                // 6. Select Author
+
                 Console.WriteLine("\nAvailable Authors:");
                 DisplayAll("Author");
 
@@ -314,7 +346,7 @@ namespace LMS
                 } while (!context.Authors.Any(a => a.Id == authorId));
 
 
-                // 7. Select Category
+
                 Console.WriteLine("\nAvailable Categories:");
                 DisplayAll("Category");
 
@@ -331,7 +363,7 @@ namespace LMS
                 } while (!context.Categories.Any(c => c.Id == categoryId));
 
 
-                // 8. Create and Save Book
+
                 var book = new Book
                 {
                     Title = title,
@@ -352,7 +384,7 @@ namespace LMS
             }
             else if (Type == "Category")
             {
-                // Category Title
+
                 string title;
 
                 do
@@ -368,7 +400,7 @@ namespace LMS
                 } while (string.IsNullOrWhiteSpace(title) || title.Length > 50);
 
 
-                // Category Description
+
                 string description;
 
                 do
@@ -384,7 +416,7 @@ namespace LMS
                 } while (description.Length > 100);
 
 
-                // Create Category
+
                 var category = new Category
                 {
                     Title = title,
@@ -463,17 +495,17 @@ namespace LMS
                 Console.WriteLine("\nInvalid Type\n");
             }
             Console.ForegroundColor = added ? ConsoleColor.Green : ConsoleColor.Red;
-            Console.WriteLine(added ? "\nAdding Succeded" : "\nAdding failed");
+            Console.WriteLine(added ? "\nAdding Succeeded" : "\nAdding failed");
             Console.ForegroundColor = ConsoleColor.White;
         }
 
-        public void Remove(string Type) // Don`t Forget to check before removing // needs editing
+        public void Remove(string Type) //Done
         {
             bool removed = false;
             Console.Write($"Enter The {Type} ID:");
             int id = TakeInput(x => x > 0);
 
-            if (Type == "Member")
+            if (Type == "Member")//Done
             {
                 var member = context.Members
                     .FirstOrDefault(m => m.Id == id);
@@ -484,12 +516,28 @@ namespace LMS
                 }
                 else
                 {
-                    bool hasLoans = context.MemberLoans //------------------------------
+                    bool hasLoans = context.MemberLoans
                         .Any(ml => ml.MemberId == id);
 
                     if (hasLoans)
                     {
-                        Console.WriteLine("Cannot remove this Member because they have Loans.");
+                        var LoansCount = context.MemberLoans.Count(x => x.MemberId == member.Id);
+                        Console.WriteLine($"This member has {LoansCount} loans, Removing this member will remove its loans,Are you Sure?");
+                        Console.WriteLine("1. Yes / 2.No");
+                        int choice = TakeInput(x => x >= 1 && x <= 2);
+                        if (choice == 1)
+                        {
+                            var thisMemberLoans = context.Loans.Where(x => x.MemberLoan.MemberId == member.Id);
+
+                            foreach (var loan in thisMemberLoans)
+                            {
+                                context.Remove(loan);
+                            }
+                            context.Members.Remove(member);
+                            context.SaveChanges();
+                            removed = true;
+                        }
+
                     }
                     else
                     {
@@ -501,7 +549,7 @@ namespace LMS
                 }
             }
 
-            else if (Type == "Book")
+            else if (Type == "Book")//Done
             {
                 var book = context.Books
                     .FirstOrDefault(b => b.Id == id);
@@ -512,7 +560,7 @@ namespace LMS
                 }
                 else
                 {
-                    bool hasLoans = context.MemberLoans //--------------------------------
+                    bool hasLoans = context.MemberLoans
                         .Any(ml => ml.BookId == id);
 
                     if (hasLoans)
@@ -529,7 +577,7 @@ namespace LMS
                 }
             }
 
-            else if (Type == "Category")
+            else if (Type == "Category")//Done
             {
                 var category = context.Categories
                     .FirstOrDefault(c => c.Id == id);
@@ -590,55 +638,69 @@ namespace LMS
                 Console.WriteLine("\nInvalid Type\n");
             }
             Console.ForegroundColor = removed ? ConsoleColor.Green : ConsoleColor.Red;
-            Console.WriteLine(removed ? "\nRemoving Succeded" : "\nRemoving failed");
+            Console.WriteLine(removed ? "\nRemoving Succeeded" : "\nRemoving failed");
             Console.ForegroundColor = ConsoleColor.White;
         }
         #endregion
 
         #region Member Methods
-        public void SearchBookBy(string Type)
+        public void SearchBookBy(string Type)// Done
         {
-            /*
-            - A method that display Books (rows) which have the same title, category, author
-            - Method must dipslay books id as user can use them in borrow or return
-             */
 
-            List<Book> books = new List<Book>();
+            //IQueryable<Book> query = context.Books
+            //    .AsNoTracking()
+            //    .Include(b => b.Author)
+            //    .Include(b => b.Category);
+
+            var query = context.Books.Select(b => new
+            {
+                b.Id,
+                b.Title,
+                b.Price,
+                b.AvailableCopies,
+                authorName = b.Author.FirstName + " " + b.Author.LastName,
+                categoryTitle = b.Category.Title
+            });
+
 
             if (Type == "Title")
             {
                 Console.Write("Enter Book Title: ");
-                string title = Console.ReadLine() ?? "";
+                string title = Console.ReadLine()?.Trim() ?? "";
 
-                books = context.Books
-                    .Include(b => b.Author)
-                    .Include(b => b.Category)
-                    .Where(b => b.Title.Contains(title))
-                    .ToList();
+                if (string.IsNullOrWhiteSpace(title))
+                {
+                    Console.WriteLine("Search value cannot be empty.");
+                    return;
+                }
+
+                query = query.Where(b => b.Title.Contains(title));
             }
             else if (Type == "Category")
             {
-                Console.Write("Enter Category Name: ");
-                string category = Console.ReadLine() ?? "";
+                Console.Write("Enter Category Title: ");
+                string category = Console.ReadLine()?.Trim() ?? "";
 
-                books = context.Books
-                    .Include(b => b.Author)
-                    .Include(b => b.Category)
-                    .Where(b => b.Category.Title.Contains(category))
-                    .ToList();
+                if (string.IsNullOrWhiteSpace(category))
+                {
+                    Console.WriteLine("Search value cannot be empty.");
+                    return;
+                }
+
+                query = query.Where(b => b.categoryTitle.Contains(category));
             }
             else if (Type == "Author")
             {
                 Console.Write("Enter Author Name: ");
-                string author = Console.ReadLine() ?? "";
+                string author = Console.ReadLine()?.Trim() ?? "";
 
-                books = context.Books
-                    .Include(b => b.Author)
-                    .Include(b => b.Category)
-                    .Where(b =>
-                        b.Author.FirstName.Contains(author) ||
-                        b.Author.LastName.Contains(author))
-                    .ToList();
+                if (string.IsNullOrWhiteSpace(author))
+                {
+                    Console.WriteLine("Search value cannot be empty.");
+                    return;
+                }
+
+                query = query.Where(b => b.authorName.Contains(author));
             }
             else
             {
@@ -646,26 +708,28 @@ namespace LMS
                 return;
             }
 
+            var books = query.ToList();
+
             if (books.Count == 0)
             {
                 Console.WriteLine("No Books Found.");
+                return;
             }
-            else
+
+            foreach (var book in books)
             {
-                foreach (var book in books)
-                {
-                    Console.WriteLine("--------------------------------");
-                    Console.WriteLine($"Book ID: {book.Id}");
-                    Console.WriteLine($"Title: {book.Title}");
-                    Console.WriteLine($"Author: {book.Author.FirstName} {book.Author.LastName}");
-                    Console.WriteLine($"Category: {book.Category.Title}");
-                    Console.WriteLine($"Price: {book.Price}");
-                    Console.WriteLine($"Available Copies: {book.AvailableCopies}");
-                }
+                Console.WriteLine("--------------------------------");
+                Console.WriteLine($"Book ID: {book.Id}");
+                Console.WriteLine($"Title: {book.Title}");
+                Console.WriteLine($"Author: {book.authorName}");
+                Console.WriteLine($"Category: {book.categoryTitle}");
+                Console.WriteLine($"Price: {book.Price}");
+                Console.WriteLine($"Available Copies: {book.AvailableCopies}");
             }
+
         }
 
-        public void Borrow(int ID) // Edited
+        public void Borrow(int ID) // Done
         {
 
             var member = context.Members
@@ -700,36 +764,35 @@ namespace LMS
                 Console.WriteLine("No Available Copies.");
                 return;
             }
-            bool alreadyBorrowed = context.MemberLoans.Any(ml => ml.BookId == bookId); //-------------
+            bool isBorrowed = context.MemberLoans.Any(ml => ml.BookId == bookId && ml.MemberId == ID && ml.ReturnDate == null);
 
-
-            if (alreadyBorrowed)
+            if (isBorrowed)
             {
-                Console.WriteLine("You have already borrowed this book and haven't returned it yet.");
+                Console.WriteLine("You have borrowed this Book and haven't returned it yet");
                 return;
             }
 
             var Loan = new Loan
             {
-                LoanDate = DateTime.UtcNow,
+                LoanDate = DateTime.Now,
                 Status = LoanStatus.Borrowed
             };
             context.Loans.Add(Loan);
             context.SaveChanges();
 
-            var newLoan = context.Loans.Last();
+
 
             var memberLoan = new MemberLoan
             {
                 MemberId = ID,
                 BookId = bookId,
-                DueDate = DateTime.UtcNow.AddDays(14),
-                LoanId = newLoan.Id
+                DueDate = DateTime.Now.AddDays(14),
+                LoanId = Loan.Id
             };
             context.MemberLoans.Add(memberLoan);
-            context.SaveChanges();
 
             book.AvailableCopies--;
+            context.SaveChanges();
 
 
 
@@ -737,7 +800,7 @@ namespace LMS
             Console.WriteLine($"Due Date: {memberLoan.DueDate:d}");
         }
 
-        public void ReturnBook(int id) // Edited
+        public void ReturnBook(int id) // Done
         {
 
 
@@ -763,7 +826,7 @@ namespace LMS
             }
 
             var memberloan = context.MemberLoans.FirstOrDefault(ml => ml.MemberId == id && ml.BookId == bookId);
-               
+
 
             if (memberloan == null)
             {
@@ -771,9 +834,9 @@ namespace LMS
                 return;
             }
 
-            memberloan.ReturnDate = DateTime.UtcNow;
+            memberloan.ReturnDate = DateTime.Now;
 
-            var loan = context.Loans.FirstOrDefault(l => l.Id == memberloan.LoanId);
+            Loan? loan = context.Loans.FirstOrDefault(l => l.Id == memberloan.LoanId);
 
             loan.Status = LoanStatus.Returned;
 
@@ -783,13 +846,12 @@ namespace LMS
             {
                 int lateDays = (memberloan.ReturnDate.Value.Date - memberloan.DueDate.Date).Days;
 
-                decimal fineAmount = lateDays * 0.1m * book.Price ;
+                decimal fineAmount = lateDays * 0.1m * book.Price;
 
                 Fine fine = new Fine
                 {
                     Amount = fineAmount,
                     LoanId = loan.Id,
-                    IssuedDate = DateTime.UtcNow,
                     Status = FineStatus.Pending
                 };
 
@@ -797,6 +859,7 @@ namespace LMS
 
                 Console.WriteLine($"You returned the book {lateDays} day(s) late.");
                 Console.WriteLine($"Your fine is: {fineAmount} EGP");
+                Console.WriteLine("Note: if the fine still unpaid for 30 days, membership will be susbended");
             }
 
             context.SaveChanges();
@@ -805,51 +868,57 @@ namespace LMS
         }
 
 
-        //public void PayFine(int id) // nedds Editing
-        //{
-        //    /*Calculates fine and display it to the member
-        //     if the member payed then change the status to "Paid"
-        //     */
-        //    var fines = context.Fines
-        //         .Include(f => f.Loan)
-        //         .ThenInclude(l => l.Book)
-        //         .Where(f => f.Loan.MemberId == id &&
-        //          f.Status == FineStatus.Pending)
-        //         .ToList();
+        public void PayFine(int id) //Done
+        {
+            
+            List<Fine> fines = context.Fines
+                .Where(f => f.Loan.MemberLoan.MemberId == id && f.Status == FineStatus.Pending)
+                .Include(f => f.Loan)
+                .ThenInclude(l => l.MemberLoan)
+                .ThenInclude(ml => ml.Book)
+                .ToList();
+               
 
-        //    if (!fines.Any())
-        //    {
-        //        Console.WriteLine("You don't have any pending fines.");
-        //        return;
-        //    }
+            if (fines.Count == 0)
+            {
+                Console.WriteLine("You don't have any pending fines.");
+                return;
+            }
 
-        //    Console.WriteLine("Your Pending Fines:");
 
-        //    foreach (var fine in fines)
-        //    {
-        //        Console.WriteLine(
-        //            $"Fine ID: {fine.Id} | Book: {fine.Loan.Book.Title} | Amount: {fine.Amount} EGP");
-        //    }
+            Console.WriteLine("Your Pending Fines:");
 
-        //    Console.Write("Enter Fine ID to pay: ");
-        //    int fineId = TakeInput(x => x > 0);
+            for (int i = 0; i < fines.Count; i++)
+            {
+                Console.WriteLine(
+                    $"Fine ID: {fines[i].Id} | Book: {fines[i].Loan.MemberLoan.Book.Title} | Amount: {fines[i].Amount} EGP");
+            }
 
-        //    var selectedFine = fines.FirstOrDefault(f => f.Id == fineId);
+            Console.Write("Enter Fine ID to pay: ");
+            int fineId = TakeInput(x => x > 0);
 
-        //    if (selectedFine == null)
-        //    {
-        //        Console.WriteLine("Invalid Fine ID.");
-        //        return;
-        //    }
+            var selectedFine = fines.FirstOrDefault(f => f.Id == fineId);
 
-        //    selectedFine.Status = FineStatus.Paid;
-        //    selectedFine.PaidDate = DateTime.UtcNow;
+            if (selectedFine == null)
+            {
+                Console.WriteLine("Invalid Fine ID.");
+                return;
+            }
 
-        //    context.SaveChanges();
+            selectedFine.Status = FineStatus.Paid;
+            selectedFine.PaidDate = DateTime.Now;
 
-        //    Console.WriteLine("Fine Paid Successfully!");
+            context.SaveChanges();
 
-        //}
+            Console.WriteLine("Fine Paid Successfully!");
+            bool stillHaveFines = context.Fines.Any(f => f.Loan.MemberLoan.MemberId == id && f.Status == FineStatus.Pending);
+            if (!stillHaveFines && context.Members.First(m => m.Id == id).Status == MemberStatus.Suspended)
+            {
+                Console.WriteLine("\nAll Fines are paid!\nYour MemberShip is now Active.");
+                context.Members.First(m => m.Id == id).Status = MemberStatus.Active;
+                context.SaveChanges();
+            }
+        }
         #endregion
     }
 }
