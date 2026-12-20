@@ -7,6 +7,6 @@ namespace LMS.Models;
 
 public enum FineStatus
 {
-    Pending,
+    Pending = 1,
     Paid
 }

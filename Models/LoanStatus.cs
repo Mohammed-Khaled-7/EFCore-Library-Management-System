@@ -7,7 +7,7 @@ namespace LMS.Models;
 
 public enum LoanStatus
 {
-    Borrowed,
+    Borrowed =1,
     Returned,
     Overdue
 }
