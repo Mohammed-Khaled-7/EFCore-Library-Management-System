@@ -33,7 +33,7 @@ namespace LMS
         }
         #region Admin Methods 
 
-        public void DisplayAll(string Type) // retive(select) data from Data Base // Done
+        public void DisplayAll(string Type)
         {
             if (Type == "Member")
             {
@@ -171,7 +171,7 @@ namespace LMS
 
 
         }
-        public void DisplayMemberData(int id)// Done
+        public void DisplayMemberData(int id)
         {
 
             var member = context.Members.FirstOrDefault(m => m.Id == id);
@@ -193,7 +193,7 @@ namespace LMS
             }
 
         }
-        public void AddNew(string Type)// Done
+        public void AddNew(string Type)
         {
             bool added = false;
             if (Type == "Member")
@@ -499,13 +499,13 @@ namespace LMS
             Console.ForegroundColor = ConsoleColor.White;
         }
 
-        public void Remove(string Type) //Done
+        public void Remove(string Type)
         {
             bool removed = false;
             Console.Write($"Enter The {Type} ID:");
             int id = TakeInput(x => x > 0);
 
-            if (Type == "Member")//Done
+            if (Type == "Member")
             {
                 var member = context.Members
                     .FirstOrDefault(m => m.Id == id);
@@ -644,13 +644,8 @@ namespace LMS
         #endregion
 
         #region Member Methods
-        public void SearchBookBy(string Type)// Done
+        public void SearchBookBy(string Type)
         {
-
-            //IQueryable<Book> query = context.Books
-            //    .AsNoTracking()
-            //    .Include(b => b.Author)
-            //    .Include(b => b.Category);
 
             var query = context.Books.Select(b => new
             {
@@ -729,7 +724,7 @@ namespace LMS
 
         }
 
-        public void Borrow(int ID) // Done
+        public void Borrow(int ID)
         {
 
             var member = context.Members
@@ -800,7 +795,7 @@ namespace LMS
             Console.WriteLine($"Due Date: {memberLoan.DueDate:d}");
         }
 
-        public void ReturnBook(int id) // Done
+        public void ReturnBook(int id)
         {
 
 
@@ -868,16 +863,16 @@ namespace LMS
         }
 
 
-        public void PayFine(int id) //Done
+        public void PayFine(int id)
         {
-            
+
             List<Fine> fines = context.Fines
                 .Where(f => f.Loan.MemberLoan.MemberId == id && f.Status == FineStatus.Pending)
                 .Include(f => f.Loan)
                 .ThenInclude(l => l.MemberLoan)
                 .ThenInclude(ml => ml.Book)
                 .ToList();
-               
+
 
             if (fines.Count == 0)
             {

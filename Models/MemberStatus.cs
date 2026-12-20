@@ -7,6 +7,6 @@ namespace LMS.Models;
 
 public enum MemberStatus
 {
-    Active,
+    Active = 1,
     Suspended
 }
